@@ -1,0 +1,49 @@
+name: Client routing SPA
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'client-routing-spa/**'
+      - '.github/workflows/client-routing-spa.yml'
+  pull_request:
+    paths:
+      - 'client-routing-spa/**'
+      - '.github/workflows/client-routing-spa.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality-and-build:
+    name: Lint, format, test and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: client-routing-spa
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: client-routing-spa/.nvmrc
+          cache: npm
+          cache-dependency-path: client-routing-spa/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Check code, formatting, tests and production build
+        run: npm run check
+      - name: Upload production build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: client-routing-spa-dist
+          path: client-routing-spa/dist/
+          if-no-files-found: error
+          retention-days: 7

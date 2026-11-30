@@ -3,14 +3,23 @@ import { defaultSettings, getStats, useAppStore } from './store';
 
 beforeEach(() => {
   localStorage.clear();
-  useAppStore.setState({ tasks: [], settings: { ...defaultSettings }, draft: { title: '', priority: 'medium' }, filter: 'all' });
+  useAppStore.setState({
+    tasks: [],
+    settings: { ...defaultSettings },
+    draft: { title: '', priority: 'medium' },
+    filter: 'all',
+  });
 });
 
 describe('Глобальный стор', () => {
   it('добавляет задачу с нормализованным названием и очищает черновик', () => {
     useAppStore.getState().setDraft({ title: '  Прочитать книгу  ', priority: 'high' });
     expect(useAppStore.getState().addTask()).toBe(true);
-    expect(useAppStore.getState().tasks[0]).toMatchObject({ title: 'Прочитать книгу', priority: 'high', completed: false });
+    expect(useAppStore.getState().tasks[0]).toMatchObject({
+      title: 'Прочитать книгу',
+      priority: 'high',
+      completed: false,
+    });
     expect(useAppStore.getState().draft.title).toBe('');
   });
 
@@ -27,7 +36,12 @@ describe('Глобальный стор', () => {
     useAppStore.getState().addTask();
     const id = useAppStore.getState().tasks[0].id;
     useAppStore.getState().toggleTask(id);
-    expect(getStats(useAppStore.getState().tasks)).toEqual({ total: 1, completed: 1, active: 0, progress: 100 });
+    expect(getStats(useAppStore.getState().tasks)).toEqual({
+      total: 1,
+      completed: 1,
+      active: 0,
+      progress: 100,
+    });
     useAppStore.getState().toggleTask(id);
     expect(getStats(useAppStore.getState().tasks).active).toBe(1);
     useAppStore.getState().removeTask(id);
@@ -37,7 +51,9 @@ describe('Глобальный стор', () => {
   it('сохраняет задачи и настройки, но не черновик и текущий фильтр', async () => {
     useAppStore.getState().setDraft({ title: 'Задача для сохранения' });
     useAppStore.getState().addTask();
-    useAppStore.getState().updateSettings({ name: 'Анна', theme: 'dark', defaultFilter: 'active' });
+    useAppStore
+      .getState()
+      .updateSettings({ name: 'Анна', theme: 'dark', defaultFilter: 'active' });
     useAppStore.getState().setDraft({ title: 'Не сохранять' });
     useAppStore.getState().setFilter('completed');
     const serialized = localStorage.getItem('poryadok-app')!;
@@ -46,7 +62,12 @@ describe('Глобальный стор', () => {
     expect(saved.state.settings.theme).toBe('dark');
     expect(saved.state).not.toHaveProperty('draft');
     expect(saved.state).not.toHaveProperty('filter');
-    useAppStore.setState({ tasks: [], settings: { ...defaultSettings }, draft: { title: '', priority: 'medium' }, filter: 'all' });
+    useAppStore.setState({
+      tasks: [],
+      settings: { ...defaultSettings },
+      draft: { title: '', priority: 'medium' },
+      filter: 'all',
+    });
     localStorage.setItem('poryadok-app', serialized);
     await useAppStore.persist.rehydrate();
     expect(useAppStore.getState().tasks[0].title).toBe('Задача для сохранения');
@@ -55,7 +76,13 @@ describe('Глобальный стор', () => {
   });
 
   it('отбрасывает некорректные сохранённые данные', async () => {
-    localStorage.setItem('poryadok-app', JSON.stringify({ version: 1, state: { tasks: [{ id: 1 }], settings: { name: null, theme: 'unknown' } } }));
+    localStorage.setItem(
+      'poryadok-app',
+      JSON.stringify({
+        version: 1,
+        state: { tasks: [{ id: 1 }], settings: { name: null, theme: 'unknown' } },
+      }),
+    );
     await useAppStore.persist.rehydrate();
     expect(useAppStore.getState().tasks).toEqual([]);
     expect(useAppStore.getState().settings).toEqual(defaultSettings);
