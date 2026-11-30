@@ -58,11 +58,17 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function isTask(value: unknown): value is Task {
-  return isRecord(value) && typeof value.id === 'string' &&
-    typeof value.title === 'string' && value.title.trim().length > 0 &&
-    value.title.length <= 120 && isPriority(value.priority) &&
-    typeof value.completed === 'boolean' && typeof value.createdAt === 'string' &&
-    Number.isFinite(Date.parse(value.createdAt));
+  return (
+    isRecord(value) &&
+    typeof value.id === 'string' &&
+    typeof value.title === 'string' &&
+    value.title.trim().length > 0 &&
+    value.title.length <= 120 &&
+    isPriority(value.priority) &&
+    typeof value.completed === 'boolean' &&
+    typeof value.createdAt === 'string' &&
+    Number.isFinite(Date.parse(value.createdAt))
+  );
 }
 
 // localStorage может содержать устаревшие или изменённые вручную данные.
@@ -71,8 +77,10 @@ function restore(persisted: unknown, current: AppState): AppState {
   if (!isRecord(persisted)) return current;
   const saved = isRecord(persisted.settings) ? persisted.settings : {};
   const settings: Settings = {
-    name: typeof saved.name === 'string' && saved.name.trim() && saved.name.length <= 40
-      ? saved.name.trim() : defaultSettings.name,
+    name:
+      typeof saved.name === 'string' && saved.name.trim() && saved.name.length <= 40
+        ? saved.name.trim()
+        : defaultSettings.name,
     theme: saved.theme === 'dark' ? 'dark' : 'light',
     defaultFilter: isFilter(saved.defaultFilter) ? saved.defaultFilter : 'all',
   };
@@ -112,16 +120,20 @@ export const useAppStore = create<AppState>()(
         }));
         return true;
       },
-      toggleTask: (id) => set((state) => ({
-        tasks: state.tasks.map((task) => task.id === id
-          ? { ...task, completed: !task.completed } : task),
-      })),
-      removeTask: (id) => set((state) => ({ tasks: state.tasks.filter((task) => task.id !== id) })),
+      toggleTask: (id) =>
+        set((state) => ({
+          tasks: state.tasks.map((task) =>
+            task.id === id ? { ...task, completed: !task.completed } : task,
+          ),
+        })),
+      removeTask: (id) =>
+        set((state) => ({ tasks: state.tasks.filter((task) => task.id !== id) })),
       setFilter: (filter) => set({ filter }),
-      updateSettings: (patch) => set((state) => ({
-        settings: { ...state.settings, ...patch },
-        ...(patch.defaultFilter ? { filter: patch.defaultFilter } : {}),
-      })),
+      updateSettings: (patch) =>
+        set((state) => ({
+          settings: { ...state.settings, ...patch },
+          ...(patch.defaultFilter ? { filter: patch.defaultFilter } : {}),
+        })),
     }),
     {
       name: 'poryadok-app',
@@ -143,6 +155,6 @@ export function getStats(tasks: Task[]) {
     total: tasks.length,
     completed,
     active: tasks.length - completed,
-    progress: tasks.length ? Math.round(completed / tasks.length * 100) : 0,
+    progress: tasks.length ? Math.round((completed / tasks.length) * 100) : 0,
   };
 }

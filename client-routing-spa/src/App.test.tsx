@@ -7,12 +7,21 @@ import { defaultSettings, useAppStore } from './store';
 
 beforeEach(() => {
   localStorage.clear();
-  useAppStore.setState({ tasks: [], settings: { ...defaultSettings }, draft: { title: '', priority: 'medium' }, filter: 'all' });
+  useAppStore.setState({
+    tasks: [],
+    settings: { ...defaultSettings },
+    draft: { title: '', priority: 'medium' },
+    filter: 'all',
+  });
 });
 
 it('добавляет задачу через форму и обновляет обзор после перехода', async () => {
   const user = userEvent.setup();
-  render(<MemoryRouter initialEntries={['/tasks']}><App /></MemoryRouter>);
+  render(
+    <MemoryRouter initialEntries={['/tasks']}>
+      <App />
+    </MemoryRouter>,
+  );
   await user.type(screen.getByLabelText('Название задачи'), 'Изучить роутинг');
   await user.click(screen.getByRole('button', { name: 'Добавить' }));
   expect(screen.getByText('Изучить роутинг')).toBeInTheDocument();
@@ -25,7 +34,11 @@ it('добавляет задачу через форму и обновляет 
 
 it('показывает ошибку пустой формы, фильтрует, ищет и удаляет задачи', async () => {
   const user = userEvent.setup();
-  render(<MemoryRouter initialEntries={['/tasks']}><App /></MemoryRouter>);
+  render(
+    <MemoryRouter initialEntries={['/tasks']}>
+      <App />
+    </MemoryRouter>,
+  );
   await user.click(screen.getByRole('button', { name: 'Добавить' }));
   expect(screen.getByRole('alert')).toHaveTextContent('Введите название');
   await user.type(screen.getByLabelText('Название задачи'), 'Купить книгу');
@@ -44,21 +57,31 @@ it('показывает ошибку пустой формы, фильтруе�
 
 it('применяет имя и тему на нескольких страницах', async () => {
   const user = userEvent.setup();
-  render(<MemoryRouter initialEntries={['/settings']}><App /></MemoryRouter>);
+  render(
+    <MemoryRouter initialEntries={['/settings']}>
+      <App />
+    </MemoryRouter>,
+  );
   const name = screen.getByLabelText('Ваше имя');
   await user.clear(name);
   await user.type(name, 'Анна');
   await user.click(screen.getByRole('button', { name: 'Сохранить имя' }));
   await user.click(screen.getByRole('button', { name: 'Тёмная' }));
   expect(document.documentElement.dataset.theme).toBe('dark');
-  await user.click(within(screen.getByRole('navigation')).getByRole('link', { name: 'Обзор' }));
+  await user.click(
+    within(screen.getByRole('navigation')).getByRole('link', { name: 'Обзор' }),
+  );
   expect(screen.getByRole('heading', { name: 'Привет, Анна.' })).toBeInTheDocument();
   expect(useAppStore.getState().settings.theme).toBe('dark');
 });
 
 it('обрабатывает неизвестный адрес и возвращает на главную', async () => {
   const user = userEvent.setup();
-  render(<MemoryRouter initialEntries={['/unknown']}><App /></MemoryRouter>);
+  render(
+    <MemoryRouter initialEntries={['/unknown']}>
+      <App />
+    </MemoryRouter>,
+  );
   expect(screen.getByRole('heading', { name: 'Такой страницы нет' })).toBeInTheDocument();
   await user.click(screen.getByRole('link', { name: /Вернуться к обзору/ }));
   expect(screen.getByRole('heading', { name: 'Привет, Екатерина.' })).toBeInTheDocument();
